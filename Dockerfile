@@ -3,7 +3,9 @@
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+# Dev dependencies (Tailwind, TypeScript, esbuild) are needed to build, even when
+# the platform sets NODE_ENV=production. The final image only gets the build output.
+RUN npm ci --include=dev
 
 FROM node:22-alpine AS builder
 WORKDIR /app
