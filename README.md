@@ -5,7 +5,7 @@ A self-hosted personal planner for exam revision, gym, piano and reading. Built 
 - Next.js (App Router, server actions), TypeScript, Tailwind CSS and shadcn/ui
 - PostgreSQL with Drizzle ORM and drizzle-kit migrations
 - All dates are local to **Europe/Luxembourg**
-- No login code: Cloudflare Access sits in front of the app
+- No login code: Orchard's access protection sits in front of the app
 
 ## Features (built so far)
 
@@ -26,9 +26,8 @@ The Gym, Piano and Reading tabs are placeholders until their phases are built.
 | Variable        | Required | Description                                                                                 |
 | --------------- | -------- | ------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`  | yes      | Postgres connection string, e.g. `postgres://planner:secret@db:5432/planner`                |
-| `ALLOWED_EMAIL` | yes      | The only email allowed in. Compared with Cloudflare's `Cf-Access-Authenticated-User-Email`. |
 
-When `NODE_ENV=development` (`npm run dev`), the email check is skipped. In production, a missing or different email gets `403`. `/api/health` is always open.
+The app has no login of its own. Access is controlled in front of it (Orchard's access protection, see below).
 
 ## Local development
 
@@ -43,7 +42,7 @@ npm run db:seed                # subjects, Push/Pull/Legs, plan templates
 npm run dev                    # http://localhost:3000
 ```
 
-To run the production container locally instead: `docker compose up --build` (app on port 3000). Without a Cloudflare header every page returns 403. To test it, send the header yourself, for example `curl -H "Cf-Access-Authenticated-User-Email: you@example.com" localhost:3000`.
+To run the production container locally instead: `docker compose up --build` (app on port 3000).
 
 ### Scripts
 
@@ -74,19 +73,16 @@ Every push to `main` builds the image on GitHub and pushes it to `ghcr.io/las-ve
 
 Use this when the server can't spare the memory to build the image itself: point the deployment at `ghcr.io/las-vejas/planner:latest` instead of building from the repository. The package must be public, or the server needs a registry login.
 
-## Deploying with Coolify
+## Deploying on Orchard
 
-1. **Database.** In Coolify, add a PostgreSQL resource (New Resource → Database → PostgreSQL). Copy its internal connection URL.
-2. **App.** Add a new resource from this Git repository and choose the **Dockerfile** build pack.
-   - Port: `3000`
-   - Environment variables: `DATABASE_URL` (the internal URL from step 1) and `ALLOWED_EMAIL` (your email).
+1. **Database.** In the Orchard project, create a Postgres database.
+2. **App.** Create a deployment from the image `ghcr.io/las-vejas/planner:latest` (built by GitHub Actions, see above), port `3000`.
+   - Environment variables: `DATABASE_URL`, set as a **secret**, with the database's in-cluster connection string. Do not set `NODE_ENV`; the image already runs in production mode.
    - Health check: path `/api/health`, port `3000`.
-   - Put the app on the same network as the database. This is the default when both are in the same project and environment.
-3. **Deploy.** Migrations and seeding run automatically when the container starts. Check the logs for `Migrations applied`.
-4. **Cloudflare Tunnel.** In Cloudflare Zero Trust → Networks → Tunnels, add a public hostname (e.g. `planner.example.com`) that points at the app container, e.g. `http://<coolify-app-host>:3000`. Alternatively, use Coolify's proxy and point the tunnel at it.
-5. **Cloudflare Access.** In Zero Trust → Access → Applications, add a self-hosted application for the same hostname. Add a policy that allows only your email. Cloudflare then adds `Cf-Access-Authenticated-User-Email` to every request, and the app checks it against `ALLOWED_EMAIL`.
+3. **Access.** Set the domain's access protection to Orchard login. The app has no login of its own, so the domain must never be left unprotected.
+4. **Deploy.** Migrations and seeding run automatically when the container starts. Check the logs for `Migrations applied`.
 
-The email header can only be trusted if requests reach the app **only through the tunnel**. Do not publish port 3000 on your LAN or the internet: anyone who can reach the container directly could send a fake header.
+After a push to `main`, wait for the "Docker image" workflow, then restart the deployment so it pulls the new `latest` image.
 
 ## Data export
 
