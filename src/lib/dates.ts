@@ -1,0 +1,84 @@
+/**
+ * Calendar helpers. Dates are plain local "YYYY-MM-DD" strings in Europe/Luxembourg.
+ * Arithmetic uses UTC internally only as a neutral calendar (no time-zone shifts).
+ */
+export const TIME_ZONE = "Europe/Luxembourg";
+
+const localDateFmt = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/** Today's date in Europe/Luxembourg. */
+export function todayLocal(now: Date = new Date()): string {
+  return localDateFmt.format(now);
+}
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function isDateString(value: unknown): value is string {
+  if (typeof value !== "string" || !DATE_RE.test(value)) return false;
+  return toCalendarDate(value).toISOString().slice(0, 10) === value;
+}
+
+function toCalendarDate(date: string): Date {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
+function fromCalendarDate(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+
+export function addDays(date: string, days: number): string {
+  const d = toCalendarDate(date);
+  d.setUTCDate(d.getUTCDate() + days);
+  return fromCalendarDate(d);
+}
+
+/** Whole days from a to b (b - a). */
+export function diffDays(a: string, b: string): number {
+  return Math.round((toCalendarDate(b).getTime() - toCalendarDate(a).getTime()) / 86_400_000);
+}
+
+/** ISO weekday: 1 = Monday … 7 = Sunday. */
+export function isoWeekday(date: string): number {
+  const day = toCalendarDate(date).getUTCDay();
+  return day === 0 ? 7 : day;
+}
+
+export function startOfWeek(date: string): string {
+  return addDays(date, 1 - isoWeekday(date));
+}
+
+/** Inclusive list of dates from `from` to `to`. */
+export function dateRange(from: string, to: string): string[] {
+  const out: string[] = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) out.push(d);
+  return out;
+}
+
+function fmt(date: string, options: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(toCalendarDate(date));
+}
+
+export const formatWeekdayShort = (date: string) => fmt(date, { weekday: "short" });
+export const formatDayMonth = (date: string) => fmt(date, { day: "numeric", month: "short" });
+export const formatLong = (date: string) =>
+  fmt(date, { weekday: "long", day: "numeric", month: "long" });
+export const formatMonthShort = (date: string) => fmt(date, { month: "short" });
+
+export function toMinutes(time: string): number {
+  const [h, m] = time.split(":").map(Number);
+  return h * 60 + m;
+}
+
+/** "HH:MM" + minutes → "HH:MM" (wraps past midnight). */
+export function addMinutesToTime(time: string, minutes: number): string {
+  const total = (((toMinutes(time) + minutes) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+export const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
