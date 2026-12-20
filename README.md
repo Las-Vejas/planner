@@ -68,6 +68,12 @@ On every start, `docker-entrypoint.sh`:
 2. seeds the database if it is empty (existing data is never touched),
 3. starts the Next.js server.
 
+## Prebuilt image (GitHub Actions)
+
+Every push to `main` builds the image on GitHub and pushes it to `ghcr.io/las-vejas/planner` (workflow `.github/workflows/docker.yml`). Two tags are pushed: `latest`, and `sha-<full commit sha>` for pinning or rolling back. You can also start a build by hand from the Actions tab ("Docker image" → Run workflow).
+
+Use this when the server can't spare the memory to build the image itself: point the deployment at `ghcr.io/las-vejas/planner:latest` instead of building from the repository. The package must be public, or the server needs a registry login.
+
 ## Deploying with Coolify
 
 1. **Database.** In Coolify, add a PostgreSQL resource (New Resource → Database → PostgreSQL). Copy its internal connection URL.
