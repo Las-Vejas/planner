@@ -16,6 +16,18 @@ export function todayLocal(now: Date = new Date()): string {
   return localDateFmt.format(now);
 }
 
+const localTimeFmt = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Minutes since midnight in Europe/Luxembourg. */
+export function minutesLocal(now: Date = new Date()): number {
+  return toMinutes(localTimeFmt.format(now));
+}
+
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function isDateString(value: unknown): value is string {

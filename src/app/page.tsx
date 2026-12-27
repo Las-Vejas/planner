@@ -1,25 +1,40 @@
 import { Suspense } from "react";
+import type { Viewport } from "next";
+import { cookies } from "next/headers";
 import { io } from "next/cache";
-import { PageHeader } from "@/components/layout/page-header";
-import { DaySkeleton } from "@/components/planner/day-skeleton";
-import { DayView } from "@/components/planner/day-view";
+import { TodayView } from "@/components/planner/today-view";
+import { Sheet, SheetApp, SheetHero, SheetScroller } from "@/components/sheet/sheet";
+import { SIDEBAR_COOKIE } from "@/components/sheet/sidebar-cookie";
 import { todayLocal } from "@/lib/dates";
 import { getDayViewData } from "@/server/queries";
 
+export const viewport: Viewport = { themeColor: "#00bcff" };
+
 export default function TodayPage() {
   return (
-    <>
-      <PageHeader title="Today" />
-      <Suspense fallback={<DaySkeleton />}>
-        <TodayContent />
-      </Suspense>
-    </>
+    <Suspense fallback={<TodaySkeleton />}>
+      <TodayContent />
+    </Suspense>
   );
 }
 
 async function TodayContent() {
   await io();
-  const today = todayLocal();
-  const data = await getDayViewData(today, today);
-  return <DayView key={today} data={data} />;
+  const now = new Date();
+  const today = todayLocal(now);
+  const [data, jar] = await Promise.all([getDayViewData(today, today), cookies()]);
+  return (
+    <TodayView key={today} data={data} serverNow={now.getTime()} sidebar={jar.get(SIDEBAR_COOKIE)?.value === "1"} />
+  );
+}
+
+function TodaySkeleton() {
+  return (
+    <SheetApp aria-busy="true">
+      <SheetScroller>
+        <SheetHero />
+        <Sheet />
+      </SheetScroller>
+    </SheetApp>
+  );
 }

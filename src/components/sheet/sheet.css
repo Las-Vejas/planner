@@ -1,0 +1,154 @@
+/* Field Sheet: one sheet resting on the app's colour. It slides up for search, down for focus and aside for the sidebar.
+   Only what Tailwind does awkwardly is here: the sheet's colours, its measurements in each state, the glow and the fades. */
+
+@theme inline {
+  --color-field-sheet: var(--field-sheet);
+}
+
+/* On the body, so dialogs and menus that open outside the page get the colours too.
+   Next keeps the page you left in the document with display: none, so a hidden one must not count. */
+body:has(.sheet-app:not([style*="display: none"])) {
+  /* The sheet's own greys, plainer than Field's. */
+  --field-sheet: light-dark(#fff, oklch(0.18 0.006 232.661));
+  --field-raised: light-dark(#fff, oklch(0.215 0.007 232.661));
+  --field-sunk: light-dark(oklch(0.958 0.004 232.661), oklch(0.245 0.008 232.661));
+  --field-line: light-dark(oklch(0.925 0.004 232.661), oklch(0.27 0.008 232.661));
+  --field-ink: light-dark(oklch(0.19 0.008 232.661), oklch(0.965 0.003 232.661));
+  --field-muted: light-dark(oklch(0.49 0.012 232.661), oklch(0.72 0.01 232.661));
+
+  /* The same colours for the shared shadcn components. */
+  --background: var(--field-sheet);
+  --foreground: var(--field-ink);
+  --card: var(--field-sheet);
+  --card-foreground: var(--field-ink);
+  --popover: var(--field-raised);
+  --popover-foreground: var(--field-ink);
+  --primary: var(--field-accent);
+  --primary-foreground: var(--field-on-accent);
+  --secondary: var(--field-sunk);
+  --secondary-foreground: var(--field-ink);
+  --muted: var(--field-sunk);
+  --muted-foreground: var(--field-muted);
+  --accent: var(--field-sunk);
+  --accent-foreground: var(--field-ink);
+  --destructive: oklch(50.5% 0.213 27.518);
+  --border: var(--field-line);
+  --input: light-dark(oklch(0.84 0.008 232.661), oklch(0.4 0.012 232.661));
+  --ring: var(--field-accent-text);
+
+  font-family: var(--field-font-sans);
+  background: var(--field-accent);
+
+  [data-slot="dialog-content"] {
+    border: 0;
+    border-radius: 24px;
+    background: var(--field-raised);
+
+    /* On phones, dialogs slide up from the bottom. */
+    @media (width < 48rem) {
+      --tw-enter-opacity: 1;
+      --tw-enter-scale: 1;
+      --tw-enter-translate-y: 100%;
+      --tw-exit-opacity: 1;
+      --tw-exit-scale: 1;
+      --tw-exit-translate-y: 100%;
+      top: auto;
+      bottom: 0;
+      left: 0;
+      max-width: 100%;
+      translate: none;
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
+      border-radius: 32px 32px 0 0;
+      animation-duration: var(--field-motion-move);
+      animation-timing-function: var(--field-motion-ease);
+    }
+  }
+}
+
+@layer components {
+  /* Measurements. The sheet moves because these change with the state. */
+  .sheet-app {
+    --sheet-bar: calc(56px + env(safe-area-inset-top));
+    --sheet-hero: 212px;
+    --sheet-left: 0px;
+    --sheet-peek: calc(64px + env(safe-area-inset-bottom));
+    --sheet-radius: 32px;
+    --sheet-search: calc(100cqi - 28px);
+    --sheet-shadow: 0 -12px 32px -12px color-mix(in oklab, var(--field-on-accent) 28%, transparent);
+    background:
+      radial-gradient(70% 90% at 100% 0, var(--field-accent-lift), transparent 70%),
+      radial-gradient(75% 60% at 72% 108%, var(--field-accent-glow), transparent 75%), var(--field-accent);
+
+    @media (width >= 48rem) {
+      --sheet-bar: 56px;
+      --sheet-hero: 164px;
+      --sheet-left: 8px;
+      --sheet-peek: 64px;
+      --sheet-radius: 18px;
+      --sheet-search: min(340px, 45cqi);
+      --sheet-shadow: 0 -12px 28px -24px color-mix(in oklab, var(--field-on-accent) 40%, transparent);
+
+      &[data-sidebar="true"] {
+        --sheet-left: 224px;
+      }
+    }
+    &[data-mode="search"] {
+      --sheet-hero: 0px;
+    }
+
+    button {
+      cursor: pointer;
+    }
+    svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      stroke-width: 1.9;
+    }
+  }
+
+  /* Old content fades out first, so two layers never overlap. */
+  .sheet-layer {
+    transition:
+      opacity 0.26s 0.12s,
+      scale 0.5s var(--field-motion-ease),
+      visibility 0s;
+
+    &[inert] {
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.12s,
+        scale 0.4s,
+        visibility 0s 0.12s;
+    }
+  }
+
+  /* The phone menu's pill grows into the rest of the pages, and shrinks back into itself. */
+  .sheet-more {
+    clip-path: inset(0 round 29px);
+    transition:
+      clip-path var(--field-motion-move) var(--field-motion-ease),
+      opacity 0.12s,
+      visibility 0s;
+
+    &[inert] {
+      opacity: 0;
+      visibility: hidden;
+      clip-path: inset(calc(100% - 58px) calc(100% - var(--pill)) 0 0 round 29px);
+      transition-delay: 0s, 0.3s, var(--field-motion-move);
+    }
+  }
+}
+
+/* Outside the layer, so these also beat the shared components' own classes. */
+.sheet-app :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-app,
+  .sheet-app * {
+    transition: none !important;
+  }
+}
