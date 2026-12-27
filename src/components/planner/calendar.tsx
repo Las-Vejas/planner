@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import type { DayType } from "@/db/schema";
-import { SHEET_ICON } from "@/components/sheet/sheet";
+import { SHEET_ICON } from "@las-vejas/field/sheet";
 import { addDays, addMonths, dateRange, diffDays, formatLong, formatMonthSpan, isoWeekday, startOfWeek } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { handOver } from "./hand-over";

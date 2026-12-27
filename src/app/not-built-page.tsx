@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { HeroText } from "@/components/sheet/sheet";
-import { SheetPage } from "@/components/sheet/sheet-shell";
+import { HeroText } from "@las-vejas/field/sheet";
+import { SheetPage } from "@las-vejas/field/sheet";
 
 /** Stands in for a page that doesn't exist yet. */
 export function NotBuiltPage({ title }: { title: string }) {

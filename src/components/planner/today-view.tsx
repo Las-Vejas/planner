@@ -5,14 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
 import type { Block } from "@/db/schema";
-import { HeroText, sheetButton } from "@/components/sheet/sheet";
-import { SheetPage, useSheetControls } from "@/components/sheet/sheet-shell";
+import { HeroText, sheetButton } from "@las-vejas/field/sheet";
+import { SheetPage, useSheetControls } from "@las-vejas/field/sheet";
 import { activityLabel } from "@/lib/activities";
 import { addDays, addMinutesToTime, formatDuration, formatLong, minutesLocal, todayLocal, toMinutes } from "@/lib/dates";
 import { pickFeatured, splitDay, timerSeconds } from "@/lib/now";
 import { cn } from "@/lib/utils";
 import { BlockDialog } from "./block-dialog";
 import { DayAside, DayHead, DayRows } from "./day-parts";
+import type { SearchHit } from "@/server/search-actions";
 import type { DayViewData } from "./types";
 import { useDay } from "./use-day";
 import { formatClock, saveTimer, secondsLeft, useFocusTimer } from "./use-focus-timer";
@@ -59,7 +60,7 @@ export function TodayView({ data, serverNow }: { data: DayViewData; serverNow: n
   const { later, earlier } = splitDay(day.blocks, minutes, block?.id ?? null);
   const inFocus = focus && Boolean(timed);
 
-  useSheetControls({
+  useSheetControls<SearchHit>({
     focus: inFocus,
     onAdd: day.openNew,
     onPick: (hit) => {

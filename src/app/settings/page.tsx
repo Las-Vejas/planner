@@ -1,7 +1,7 @@
 import { io } from "next/cache";
 import { Download } from "lucide-react";
-import { HeroText } from "@/components/sheet/sheet";
-import { SheetPage } from "@/components/sheet/sheet-shell";
+import { HeroText } from "@las-vejas/field/sheet";
+import { SheetPage } from "@las-vejas/field/sheet";
 import { BUTTON } from "@/components/settings/parts";
 import { SubjectsEditor } from "@/components/settings/subjects-editor";
 import { TemplateEditor } from "@/components/settings/template-editor";

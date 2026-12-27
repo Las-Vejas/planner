@@ -2,10 +2,12 @@
 
 FROM node:22-alpine AS deps
 WORKDIR /app
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 # Dev dependencies (Tailwind, TypeScript, esbuild) are needed to build, even when
 # the platform sets NODE_ENV=production. The final image only gets the build output.
-RUN npm ci --include=dev
+# @las-vejas/field is private. The token is only there during this step, so it never ends up in the image.
+RUN --mount=type=secret,id=NODE_AUTH_TOKEN,env=NODE_AUTH_TOKEN \
+    npm ci --include=dev --//npm.pkg.github.com/:_authToken="$NODE_AUTH_TOKEN"
 
 FROM node:22-alpine AS builder
 WORKDIR /app

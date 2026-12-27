@@ -19,7 +19,9 @@ services:
       retries: 10
 
   app:
-    build: .
+    build:
+      context: .
+      secrets: [NODE_AUTH_TOKEN]
     environment:
       DATABASE_URL: postgres://planner:planner@db:5432/planner
     ports:
@@ -27,6 +29,10 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+secrets:
+  NODE_AUTH_TOKEN:
+    environment: NODE_AUTH_TOKEN
 
 volumes:
   pgdata:

@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
-import { Sheet, SheetApp, SheetHero, SheetScroller } from "@/components/sheet/sheet";
-import { SheetShell } from "@/components/sheet/sheet-shell";
-import { SIDEBAR_COOKIE } from "@/components/sheet/sidebar-cookie";
+import { Sheet, SheetApp, SheetHero, SheetScroller } from "@las-vejas/field/sheet";
+import { AppShell } from "@/components/layout/app-shell";
+import { SIDEBAR_COOKIE } from "@las-vejas/field/sheet";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
@@ -22,7 +22,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="antialiased">
-      <body className="min-h-dvh">
+      <body data-app="planner" className="min-h-dvh">
         <Suspense fallback={<EmptySheet />}>
           <Shell>{children}</Shell>
         </Suspense>
@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
 async function Shell({ children }: { children: React.ReactNode }) {
   const sidebar = (await cookies()).get(SIDEBAR_COOKIE)?.value === "1";
-  return <SheetShell sidebar={sidebar}>{children}</SheetShell>;
+  return <AppShell sidebar={sidebar}>{children}</AppShell>;
 }
 
 function EmptySheet() {

@@ -33,6 +33,12 @@ The app has no login of its own. Access is controlled in front of it (Orchard's 
 
 Requirements: Node 22 and Docker (for Postgres).
 
+`@las-vejas/field` is a private package. Save a GitHub classic token with only `read:packages` in `~/.npmrc` first:
+
+```
+//npm.pkg.github.com/:_authToken=<token>
+```
+
 ```bash
 cp .env.example .env.local     # DATABASE_URL points at the compose database
 docker compose up -d db        # Postgres on localhost:5432
@@ -42,7 +48,7 @@ npm run db:seed                # subjects, Push/Pull/Legs, plan templates
 npm run dev                    # http://localhost:3000
 ```
 
-To run the production container locally instead: `docker compose up --build` (app on port 3000).
+To run the production container locally instead: `docker compose up --build` (app on port 3000). It reads the same token from the variable `NODE_AUTH_TOKEN`.
 
 ### Scripts
 
@@ -83,6 +89,8 @@ Use this when the server can't spare the memory to build the image itself: point
 4. **Deploy.** Migrations and seeding run automatically when the container starts. Check the logs for `Migrations applied`.
 
 After a push to `main`, wait for the "Docker image" workflow, then restart the deployment so it pulls the new `latest` image.
+
+A deployment connected to this repository instead builds and deploys every push to `main` by itself. It also needs the variable `NODE_AUTH_TOKEN`, set as a **secret**: a GitHub classic token with only `read:packages`, so the build can install `@las-vejas/field`.
 
 ## Data export
 

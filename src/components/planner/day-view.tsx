@@ -2,14 +2,15 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import type { DayType } from "@/db/schema";
-import { HeroText } from "@/components/sheet/sheet";
-import { SheetPage, useSheetControls } from "@/components/sheet/sheet-shell";
+import { HeroText } from "@las-vejas/field/sheet";
+import { SheetPage, useSheetControls } from "@las-vejas/field/sheet";
 import { formatDuration, formatLong } from "@/lib/dates";
 import { BlockDialog } from "./block-dialog";
 import { Calendar } from "./calendar";
 import { DayAside, DayHead, DayRows } from "./day-parts";
 import { GenerateDialog } from "./generate-dialog";
 import { handOver } from "./hand-over";
+import type { SearchHit } from "@/server/search-actions";
 import type { DayViewData } from "./types";
 import { useDay } from "./use-day";
 
@@ -31,7 +32,7 @@ export function DayView({ data, today, types, month }: Props) {
   const [reorder, setReorder] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
 
-  useSheetControls({
+  useSheetControls<SearchHit>({
     onAdd: day.openNew,
     onPick: (hit) => {
       const found = hit.date === date && day.blocks.find((b) => b.id === hit.id);

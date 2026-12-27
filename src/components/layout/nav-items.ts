@@ -11,9 +11,4 @@ export const TAB_ITEMS: NavItem[] = [
   { href: "/reading", label: "Reading", icon: BookOpen },
 ];
 
-/** Sidebar on desktop also lists Settings. */
-export const SIDEBAR_ITEMS: NavItem[] = [...TAB_ITEMS, { href: "/settings", label: "Settings", icon: Settings }];
-
-export function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-}
+export const SETTINGS: NavItem = { href: "/settings", label: "Settings", icon: Settings };

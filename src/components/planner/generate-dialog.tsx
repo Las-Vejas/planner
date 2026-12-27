@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import type { DayType } from "@/db/schema";
 import { addDays, formatDayMonth, formatWeekdayShort, todayLocal } from "@/lib/dates";
 import { generatePlan, previewPlan, type PlanPreviewDay } from "@/server/planner-actions";
-import { sheetButton } from "@/components/sheet/sheet";
+import { sheetButton } from "@las-vejas/field/sheet";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {

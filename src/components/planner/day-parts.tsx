@@ -2,7 +2,7 @@
 
 import { ArrowUpDown, ChevronDown, ChevronUp, Plus, Undo2 } from "lucide-react";
 import type { Block } from "@/db/schema";
-import { SHEET_ICON } from "@/components/sheet/sheet";
+import { SHEET_ICON } from "@las-vejas/field/sheet";
 import { Checkbox } from "@/components/ui/checkbox";
 import { activityColor, activityLabel } from "@/lib/activities";
 import { formatDuration } from "@/lib/dates";

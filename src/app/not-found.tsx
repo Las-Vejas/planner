@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { HeroText, sheetButton } from "@/components/sheet/sheet";
-import { SheetPage } from "@/components/sheet/sheet-shell";
+import { HeroText, sheetButton } from "@las-vejas/field/sheet";
+import { SheetPage } from "@las-vejas/field/sheet";
 
 export default function NotFound() {
   return (
