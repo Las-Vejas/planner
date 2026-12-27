@@ -94,3 +94,11 @@ export function addMinutesToTime(time: string, minutes: number): string {
 }
 
 export const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** "45 min", "2 h", "1 h 30". */
+export function formatDuration(min: number) {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m}`;
+}

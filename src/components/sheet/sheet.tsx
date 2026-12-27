@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /** The app's colour, which everything else sits on. `data-mode`, `data-sidebar` and `data-search` move the sheet. */
@@ -39,6 +39,21 @@ export function Sheet(props: ComponentProps<"main">) {
       className="relative z-1 min-h-[calc(100cqh-var(--sheet-hero))] rounded-t-(--sheet-radius) bg-field-sheet text-field-ink shadow-(--sheet-shadow) transition-[translate,min-height] duration-560 ease-field group-data-[mode=focus]/sheet:translate-y-[calc(100cqh-var(--sheet-hero)-var(--sheet-peek))]"
       {...props}
     />
+  );
+}
+
+/** What sits on the colour: a title, a line about it, and its buttons. */
+export function HeroText({ title, detail, children }: { title: string; detail?: ReactNode; children?: ReactNode }) {
+  return (
+    <>
+      <div>
+        <h1 className="line-clamp-2 pb-[0.08em] text-[34px] leading-[1.08] font-medium tracking-[-0.036em] text-balance md:text-[length:clamp(32px,4.2cqi,46px)]">
+          {title}
+        </h1>
+        {detail && <p className="mt-1.5 line-clamp-1 text-[16px]">{detail}</p>}
+      </div>
+      {children && <div className="mt-[18px] flex gap-2 md:mt-0 md:flex-none">{children}</div>}
+    </>
   );
 }
 

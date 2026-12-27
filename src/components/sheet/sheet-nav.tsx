@@ -1,12 +1,18 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { isActive, SIDEBAR_ITEMS, TAB_ITEMS } from "@/components/layout/nav-items";
 import { cn } from "@/lib/utils";
 import { FADES } from "./sheet";
 
-const LINK = "flex flex-none items-center rounded-[11px] px-[11px] text-[15px] font-medium whitespace-nowrap";
+const LINK = "relative isolate flex flex-none items-center rounded-[11px] px-[11px] text-[15px] font-medium whitespace-nowrap";
+
+/** Lights up the link you clicked while its page loads. */
+export function Opening({ className }: { className: string }) {
+  const { pending } = useLinkStatus();
+  return pending && <span aria-hidden className={cn("absolute inset-0 rounded-[inherit]", className)} />;
+}
 
 /** Tabs in the top bar. All but the current one shrink to icons when search needs the room. */
 export function SheetTabs({ hidden }: { hidden: boolean }) {
@@ -23,6 +29,7 @@ export function SheetTabs({ hidden }: { hidden: boolean }) {
             aria-label={label}
             aria-current={active ? "page" : undefined}
           >
+            {!active && <Opening className="bg-field-on-accent/13" />}
             <Icon aria-hidden />
             <span
               className={cn(
@@ -62,6 +69,7 @@ export function SheetSidebar({ open }: { open: boolean }) {
             aria-label={label}
             aria-current={active ? "page" : undefined}
           >
+            {!active && <Opening className="-z-1 bg-field-sunk" />}
             <Icon aria-hidden className={active ? "text-field-accent-text" : undefined} />
             <span className="max-w-[120px] overflow-hidden pl-2">{label}</span>
           </Link>

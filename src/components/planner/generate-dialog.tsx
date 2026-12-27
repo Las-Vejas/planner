@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import type { DayType } from "@/db/schema";
 import { addDays, formatDayMonth, formatWeekdayShort, todayLocal } from "@/lib/dates";
 import { generatePlan, previewPlan, type PlanPreviewDay } from "@/server/planner-actions";
+import { sheetButton } from "@/components/sheet/sheet";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -26,10 +27,10 @@ export function GenerateDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline">
-          <Sparkles className="size-4" />
+        <button type="button" className={sheetButton({ main: true })}>
+          <Sparkles aria-hidden />
           Generate
-        </Button>
+        </button>
       </DialogTrigger>
       <DialogContent className="flex max-h-[90dvh] flex-col">
         {open && <GenerateForm onDone={() => setOpen(false)} />}
@@ -136,7 +137,7 @@ function GenerateForm({ onDone }: { onDone: () => void }) {
             <label className="flex min-h-11 items-center gap-3">
               <Checkbox checked={overwrite} onCheckedChange={(v) => setOverwrite(v === true)} />
               <span className="text-sm">
-                Replace {plannedCount} day{plannedCount === 1 ? "" : "s"} that already have blocks
+                Replace {plannedCount} {plannedCount === 1 ? "day that already has" : "days that already have"} blocks
               </span>
             </label>
           )}

@@ -1,80 +1,84 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowUpDown, Plus, Undo2 } from "lucide-react";
-import { formatLong } from "@/lib/dates";
-import { Button } from "@/components/ui/button";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { DayType } from "@/db/schema";
+import { HeroText } from "@/components/sheet/sheet";
+import { SheetPage, useSheetControls } from "@/components/sheet/sheet-shell";
+import { formatDuration, formatLong } from "@/lib/dates";
 import { BlockDialog } from "./block-dialog";
-import { BlockRow, formatDuration } from "./block-row";
-import { DayTypePicker } from "./day-type-picker";
+import { DateStrip } from "./date-strip";
+import { DayAside, DayHead, DayRows } from "./day-parts";
+import { GenerateDialog } from "./generate-dialog";
+import { handOver } from "./hand-over";
 import type { DayViewData } from "./types";
 import { useDay } from "./use-day";
 
-/** One day's blocks with add/edit/delete/reorder and undo. Render with `key={date}`. */
-export function DayView({ data, showDate = true }: { data: DayViewData; showDate?: boolean }) {
-  const { date, subjects } = data;
+const keptTop = handOver<number>();
+
+type Props = {
+  data: DayViewData;
+  today: string;
+  /** The days in the strip, and the saved type of each day that has one. */
+  dates: string[];
+  types: Record<string, DayType>;
+};
+
+/** Any day on Field Sheet: a strip of dates to pick from, then that day's blocks. Render with `key={date}`. */
+export function DayView({ data, today, dates, types }: Props) {
+  const { date } = data;
   const day = useDay(data);
   const [reorder, setReorder] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
+
+  useSheetControls({
+    onAdd: day.openNew,
+    onPick: (hit) => {
+      const found = hit.date === date && day.blocks.find((b) => b.id === hit.id);
+      if (found) day.openEdit(found);
+      return Boolean(found);
+    },
+  });
+
+  useLayoutEffect(() => {
+    const el = scroller.current!;
+    el.scrollTop = keptTop.take() ?? 0;
+    return () => keptTop.leave(el.scrollTop);
+  }, []);
 
   return (
-    <section className="grid gap-4">
-      <div className="grid gap-3">
-        {showDate && <h2 className="text-lg font-semibold">{formatLong(date)}</h2>}
-        <DayTypePicker
-          className="w-full"
-          value={day.dayType}
-          onChange={day.changeType}
-        />
-        <div className="flex items-center gap-1">
-          <p className="flex-1 text-sm text-muted-foreground">
-            {day.blocks.length === 0
-              ? "Nothing planned"
-              : `${formatDuration(day.doneMin)} of ${formatDuration(day.planned)} done`}
-          </p>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Undo last change"
-            disabled={!day.canUndo}
-            onClick={day.undo}
+    <>
+      <SheetPage
+        scrollerRef={scroller}
+        hero={
+          <HeroText
+            title={formatLong(date)}
+            detail={
+              day.blocks.length === 0
+                ? "Nothing planned"
+                : `${formatDuration(day.doneMin)} of ${formatDuration(day.planned)} done`
+            }
           >
-            <Undo2 className="size-5" />
-          </Button>
-          <Button
-            variant={reorder ? "secondary" : "ghost"}
-            size="icon"
-            aria-label="Reorder blocks"
-            aria-pressed={reorder}
-            disabled={day.blocks.length < 2}
-            onClick={() => setReorder((r) => !r)}
-          >
-            <ArrowUpDown className="size-5" />
-          </Button>
-          <Button size="icon" aria-label="Add block" onClick={day.openNew}>
-            <Plus className="size-5" />
-          </Button>
+            <GenerateDialog />
+          </HeroText>
+        }
+        aside={
+          // Starts below the strip while it sits beside the blocks.
+          <div className="md:pt-20 md:max-[1081px]:group-data-[sidebar=true]/sheet:pt-0">
+            <DayAside title={date === today ? "Done today" : "Done"} day={day} />
+          </div>
+        }
+      >
+        <DateStrip dates={dates} selected={date} today={today} types={types} />
+        <div className="pt-20">
+          <DayHead title="Blocks" day={day} reorder={reorder} onReorder={setReorder} />
+          {day.blocks.length > 0 ? (
+            <DayRows blocks={day.blocks} day={day} reorder={reorder} />
+          ) : (
+            <p className="text-[15px] text-field-muted">Add a block, or generate a plan from your templates.</p>
+          )}
         </div>
-      </div>
-
-      {day.blocks.length > 0 && (
-        <ul className="grid gap-2">
-          {day.blocks.map((block, i) => (
-            <BlockRow
-              key={block.id}
-              block={block}
-              subjects={subjects}
-              reorder={reorder}
-              isFirst={i === 0}
-              isLast={i === day.blocks.length - 1}
-              onToggle={(done) => day.toggle(block.id, done)}
-              onEdit={() => day.openEdit(block)}
-              onMove={(direction) => day.move(block.id, direction)}
-            />
-          ))}
-        </ul>
-      )}
-
+      </SheetPage>
       <BlockDialog {...day.dialogProps} />
-    </section>
+    </>
   );
 }

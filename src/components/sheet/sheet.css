@@ -5,9 +5,8 @@
   --color-field-sheet: var(--field-sheet);
 }
 
-/* On the body, so dialogs and menus that open outside the page get the colours too.
-   Next keeps the page you left in the document with display: none, so a hidden one must not count. */
-body:has(.sheet-app:not([style*="display: none"])) {
+/* On the body, so dialogs and menus that open outside the page get the colours too. */
+body {
   /* The sheet's own greys, plainer than Field's. */
   --field-sheet: light-dark(#fff, oklch(0.18 0.006 232.661));
   --field-raised: light-dark(#fff, oklch(0.215 0.007 232.661));
@@ -141,14 +140,58 @@ body:has(.sheet-app:not([style*="display: none"])) {
   }
 }
 
+/* From page to page. The new page is there at once but empty, so the sheet never moves or fades.
+   The old words leave on top of it, then the new ones arrive (useArrival). */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(sheet-page) {
+  z-index: 1;
+  animation: sheet-leave 0.36s ease-out both;
+  mix-blend-mode: normal;
+}
+::view-transition-new(sheet-page) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@keyframes sheet-leave {
+  28%,
+  to {
+    opacity: 0;
+  }
+}
+/* Everything around the sheet stays live. The phone menu is named only to stay in front. */
+::view-transition-old(root),
+::view-transition-old(sheet-menu),
+::view-transition-old(sheet-backdrop),
+::view-transition-old(sheet-more) {
+  display: none;
+}
+::view-transition-new(root),
+::view-transition-new(sheet-menu),
+::view-transition-new(sheet-backdrop),
+::view-transition-new(sheet-more),
+::view-transition-group(sheet-menu),
+::view-transition-group(sheet-backdrop),
+::view-transition-group(sheet-more) {
+  animation: none;
+}
+
 /* Outside the layer, so these also beat the shared components' own classes. */
 .sheet-app :focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(sheet-page) {
+    animation-duration: 0s;
+  }
+
   .sheet-app,
   .sheet-app * {
     transition: none !important;
+  }
+  ::view-transition-old(*) {
+    animation-duration: 0s !important;
   }
 }

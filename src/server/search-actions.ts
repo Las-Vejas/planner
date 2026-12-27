@@ -28,7 +28,7 @@ export async function searchBlocks(text: string) {
         date: blocks.date,
         startTime: blocks.startTime,
         kind: blocks.kind,
-        subjectId: blocks.subjectId,
+        subject: subjects.name,
         note: blocks.note,
         done: blocks.done,
       })
@@ -39,7 +39,10 @@ export async function searchBlocks(text: string) {
     select().where(and(gte(blocks.date, today), matches)).orderBy(asc(blocks.date), asc(blocks.position)).limit(UPCOMING),
     select().where(and(lt(blocks.date, today), matches)).orderBy(desc(blocks.date), asc(blocks.position)).limit(PAST),
   ]);
-  return [...upcoming, ...past];
+  return [...upcoming, ...past].map(({ subject, ...hit }) => ({
+    ...hit,
+    label: hit.kind === "subject" ? (subject ?? "Subject") : ACTIVITIES[hit.kind].label,
+  }));
 }
 
 export type SearchHit = Awaited<ReturnType<typeof searchBlocks>>[number];

@@ -3,9 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { ActivityIcon } from "@/components/planner/activity-icon";
-import type { SubjectOption } from "@/components/planner/types";
-import { activityLabel } from "@/lib/activities";
-import { addDays, formatDayMonth, formatWeekdayShort } from "@/lib/dates";
+import { addDays, formatDayMonth, formatWeekdayShort, todayLocal } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { searchBlocks, type SearchHit } from "@/server/search-actions";
 import { SHEET_ICON } from "./sheet";
@@ -78,7 +76,7 @@ export function useSearch(onPick: (hit: SearchHit) => void) {
   return { open, text, setText, query, found, selected, show, close, pick, onKeyDown, onClickAway, inputRef, buttonRef };
 }
 
-type SearchState = ReturnType<typeof useSearch>;
+export type SearchState = ReturnType<typeof useSearch>;
 
 /** The bar grows left out of its icon; the icon stays where it is. */
 export function SearchBar({ search }: { search: SearchState }) {
@@ -128,8 +126,9 @@ function dayLabel(date: string, today: string) {
   return `${formatWeekdayShort(date)} ${formatDayMonth(date)}`;
 }
 
-export function SearchResults({ search, today, subjects }: { search: SearchState; today: string; subjects: SubjectOption[] }) {
+export function SearchResults({ search }: { search: SearchState }) {
   const { query, hits } = search.found;
+  const today = hits?.length ? todayLocal() : "";
   return (
     <>
       <div id="search-results" role="listbox" aria-label="Results">
@@ -146,7 +145,7 @@ export function SearchResults({ search, today, subjects }: { search: SearchState
           >
             <ActivityIcon kind={hit.kind} />
             <span className="min-w-0 flex-1">
-              <b className="block truncate font-[550]">{activityLabel(hit.kind, hit.subjectId, subjects)}</b>
+              <b className="block truncate font-[550]">{hit.label}</b>
               {hit.note && <small className="block truncate text-sm text-field-muted">{hit.note}</small>}
             </span>
             <time className="text-sm text-field-muted">
@@ -155,7 +154,11 @@ export function SearchResults({ search, today, subjects }: { search: SearchState
           </button>
         ))}
       </div>
-      {hits === null && <p className="px-3 py-4 text-field-muted" role="alert">Search didn’t work. Check your connection and try again.</p>}
+      {hits === null && (
+        <p className="px-3 py-4 text-field-muted" role="alert">
+          Search didn’t work. Check your connection and try again.
+        </p>
+      )}
       {hits?.length === 0 && query && (
         <p className="px-3 py-4 text-field-muted" role="status">
           Nothing in your plan matches “{query}”.
