@@ -50,6 +50,13 @@ export function addDays(date: string, days: number): string {
   return fromCalendarDate(d);
 }
 
+/** The first day of the month `months` away from the one `date` is in. */
+export function addMonths(date: string, months: number): string {
+  const d = toCalendarDate(date);
+  d.setUTCMonth(d.getUTCMonth() + months, 1);
+  return fromCalendarDate(d);
+}
+
 /** Whole days from a to b (b - a). */
 export function diffDays(a: string, b: string): number {
   return Math.round((toCalendarDate(b).getTime() - toCalendarDate(a).getTime()) / 86_400_000);
@@ -80,7 +87,14 @@ export const formatWeekdayShort = (date: string) => fmt(date, { weekday: "short"
 export const formatDayMonth = (date: string) => fmt(date, { day: "numeric", month: "short" });
 export const formatLong = (date: string) =>
   fmt(date, { weekday: "long", day: "numeric", month: "long" });
-export const formatMonthShort = (date: string) => fmt(date, { month: "short" });
+
+/** "December 2026", "Nov – Dec 2026" or "Dec 2026 – Jan 2027". */
+export function formatMonthSpan(from: string, to: string): string {
+  if (from.slice(0, 7) === to.slice(0, 7)) return fmt(from, { month: "long", year: "numeric" });
+  const sameYear = from.slice(0, 4) === to.slice(0, 4);
+  const start = fmt(from, { month: "short", year: sameYear ? undefined : "numeric" });
+  return `${start} – ${fmt(to, { month: "short", year: "numeric" })}`;
+}
 
 export function toMinutes(time: string): number {
   const [h, m] = time.split(":").map(Number);

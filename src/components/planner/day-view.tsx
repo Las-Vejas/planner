@@ -6,7 +6,7 @@ import { HeroText } from "@/components/sheet/sheet";
 import { SheetPage, useSheetControls } from "@/components/sheet/sheet-shell";
 import { formatDuration, formatLong } from "@/lib/dates";
 import { BlockDialog } from "./block-dialog";
-import { DateStrip } from "./date-strip";
+import { Calendar } from "./calendar";
 import { DayAside, DayHead, DayRows } from "./day-parts";
 import { GenerateDialog } from "./generate-dialog";
 import { handOver } from "./hand-over";
@@ -18,13 +18,14 @@ const keptTop = handOver<number>();
 type Props = {
   data: DayViewData;
   today: string;
-  /** The days in the strip, and the saved type of each day that has one. */
-  dates: string[];
+  /** The saved type of each day that has one. */
   types: Record<string, DayType>;
+  /** Whether the calendar starts as a month. */
+  month: boolean;
 };
 
-/** Any day on Field Sheet: a strip of dates to pick from, then that day's blocks. Render with `key={date}`. */
-export function DayView({ data, today, dates, types }: Props) {
+/** Any day on Field Sheet: a calendar to pick from, then that day's blocks. Render with `key={date}`. */
+export function DayView({ data, today, types, month }: Props) {
   const { date } = data;
   const day = useDay(data);
   const [reorder, setReorder] = useState(false);
@@ -61,22 +62,15 @@ export function DayView({ data, today, dates, types }: Props) {
             <GenerateDialog />
           </HeroText>
         }
-        aside={
-          // Starts below the strip while it sits beside the blocks.
-          <div className="md:pt-20 md:max-[1081px]:group-data-[sidebar=true]/sheet:pt-0">
-            <DayAside title={date === today ? "Done today" : "Done"} day={day} />
-          </div>
-        }
+        aside={<DayAside title={date === today ? "Done today" : "Done"} day={day} />}
       >
-        <DateStrip dates={dates} selected={date} today={today} types={types} />
-        <div className="pt-20">
-          <DayHead title="Blocks" day={day} reorder={reorder} onReorder={setReorder} />
-          {day.blocks.length > 0 ? (
-            <DayRows blocks={day.blocks} day={day} reorder={reorder} />
-          ) : (
-            <p className="text-[15px] text-field-muted">Add a block, or generate a plan from your templates.</p>
-          )}
-        </div>
+        <Calendar selected={date} today={today} types={types} month={month} />
+        <DayHead title="Blocks" day={day} reorder={reorder} onReorder={setReorder} />
+        {day.blocks.length > 0 ? (
+          <DayRows blocks={day.blocks} day={day} reorder={reorder} />
+        ) : (
+          <p className="text-[15px] text-field-muted">Add a block, or generate a plan from your templates.</p>
+        )}
       </SheetPage>
       <BlockDialog {...day.dialogProps} />
     </>
