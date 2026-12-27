@@ -1,4 +1,13 @@
-# Planner
+<!-- readmd:start -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme-header-dark.svg">
+  <img src="assets/readme-header-light.svg" alt="planner: A self-hostable planning app with a simple UI." width="100%">
+</picture>
+
+<p>
+  <a href="https://github.com/Las-Vejas/planner/commits"><img src="https://flat.badgen.net/github/last-commit/Las-Vejas/planner?labelColor=0E2A1E&#38;color=177A48" alt="last commit"></a>
+</p>
+<!-- readmd:end -->
 
 A self-hosted personal planner for exam revision, gym, piano and reading. Built for one person and designed for phones first.
 
