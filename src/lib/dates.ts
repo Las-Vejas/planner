@@ -23,6 +23,14 @@ const localTimeFmt = new Intl.DateTimeFormat("en-GB", {
   hourCycle: "h23",
 });
 
+/** The moment a Europe/Luxembourg wall clock shows this date and "HH:MM". */
+export function localToInstant(date: string, time: string): Date {
+  const asUtc = Date.parse(`${date}T${time}:00Z`);
+  const shown = new Date(asUtc);
+  const offset = Date.parse(`${todayLocal(shown)}T${localTimeFmt.format(shown)}:00Z`) - asUtc;
+  return new Date(asUtc - offset);
+}
+
 /** Minutes since midnight in Europe/Luxembourg. */
 export function minutesLocal(now: Date = new Date()): number {
   return toMinutes(localTimeFmt.format(now));

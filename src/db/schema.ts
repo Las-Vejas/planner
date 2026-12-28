@@ -72,13 +72,18 @@ export const topics = pgTable(
 export const exercises = pgTable("exercises", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  muscleGroup: text("muscle_group").notNull(),
+  /** "Machine", "Cable (Single)"… The same name on other equipment is another exercise. */
+  equipment: text("equipment"),
+  /** Imported exercises have none. */
+  muscleGroup: text("muscle_group"),
 });
 
 export const workoutTemplates = pgTable("workout_templates", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   sortOrder: integer("sort_order").notNull().default(0),
+  /** Whether it takes its turn when the app suggests the next workout. */
+  inRotation: boolean("in_rotation").notNull().default(true),
 });
 
 export const workoutTemplateExercises = pgTable(
@@ -94,6 +99,8 @@ export const workoutTemplateExercises = pgTable(
     position: integer("position").notNull(),
     targetSets: smallint("target_sets").notNull(),
     targetReps: smallint("target_reps").notNull(),
+    /** 0 = bodyweight, null = not filled in yet. */
+    targetWeightKg: numeric("target_weight_kg", { precision: 6, scale: 2, mode: "number" }),
   },
   (t) => [index("wte_template_idx").on(t.templateId)],
 );
@@ -159,7 +166,8 @@ export const workoutSessions = pgTable(
       onDelete: "set null",
     }),
     blockId: integer("block_id").references(() => blocks.id, { onDelete: "set null" }),
-    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Null when only the date is known. */
+    startedAt: timestamp("started_at", { withTimezone: true }),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
   },
   (t) => [index("workout_sessions_date_idx").on(t.date)],
@@ -176,6 +184,7 @@ export const workoutSets = pgTable(
       .notNull()
       .references(() => exercises.id, { onDelete: "cascade" }),
     setNumber: smallint("set_number").notNull(),
+    /** 0 = bodyweight. */
     weightKg: numeric("weight_kg", { precision: 6, scale: 2, mode: "number" }).notNull(),
     reps: smallint("reps").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

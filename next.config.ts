@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: true },
   cacheComponents: true,
   partialPrefetching: true,
+  // Workout screenshots are sent to a server action. The browser shrinks them first.
+  experimental: { serverActions: { bodySizeLimit: "10mb" } },
   turbopack: {
     rules: {
       "*.css": {

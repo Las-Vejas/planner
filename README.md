@@ -28,13 +28,21 @@ A self-hosted personal planner for exam revision, gym, piano and reading. Built 
   - You can change each day's type in the preview. Days that already have blocks are kept unless you choose to replace them.
 - **Settings**: subjects (colour, exam dates), the Study/Light/Rest templates, and a JSON export of all data.
 
-The Gym, Piano and Reading tabs are placeholders until their phases are built.
+**Phase 2: gym**
+
+- Preset Push, Pull and Legs workouts. The Gym page suggests the next one in the rotation.
+- Change a weight on the page itself; **Edit** changes exercises, sets and reps.
+- **Mark done** logs the workout with those numbers and ticks off that day's gym block. **Log with changes** is for days that went differently.
+- With `ANTHROPIC_API_KEY` set, **Import screenshots** reads a finished workout from Bevel screenshots with Claude. You check it before it is saved.
+
+The Piano and Reading tabs are placeholders until their phases are built.
 
 ## Environment variables
 
 | Variable        | Required | Description                                                                                 |
 | --------------- | -------- | ------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`  | yes      | Postgres connection string, e.g. `postgres://planner:secret@db:5432/planner`                |
+| `ANTHROPIC_API_KEY` | no | Claude API key, only for importing workout screenshots. The screenshots are sent to Anthropic. Set it as a **secret**. |
 
 The app has no login of its own. Access is controlled in front of it (Orchard's access protection, see below).
 

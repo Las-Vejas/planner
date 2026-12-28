@@ -24,6 +24,7 @@ services:
       secrets: [NODE_AUTH_TOKEN]
     environment:
       DATABASE_URL: postgres://planner:planner@db:5432/planner
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     ports:
       - "3000:3000"
     depends_on:
