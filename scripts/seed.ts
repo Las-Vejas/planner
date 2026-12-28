@@ -5,7 +5,7 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "../src/db/schema";
-import { seedExercises, seedSubjects, seedTemplates, seedWorkouts } from "../src/db/seed-data";
+import { seedSubjects, seedTemplates, seedWorkouts } from "../src/db/seed-data";
 
 async function main() {
   const url = process.env.DATABASE_URL;
@@ -20,20 +20,20 @@ async function main() {
     }
 
     if ((await tx.select().from(schema.exercises).limit(1)).length === 0) {
-      const inserted = await tx.insert(schema.exercises).values(seedExercises).returning();
-      const byName = new Map(inserted.map((e) => [e.name, e.id]));
       for (const [i, w] of seedWorkouts.entries()) {
-        const [tpl] = await tx
-          .insert(schema.workoutTemplates)
-          .values({ name: w.name, sortOrder: i })
+        const [tpl] = await tx.insert(schema.workoutTemplates).values({ name: w.name, sortOrder: i }).returning();
+        const inserted = await tx
+          .insert(schema.exercises)
+          .values(w.exercises.map(({ name, equipment }) => ({ name, equipment })))
           .returning();
         await tx.insert(schema.workoutTemplateExercises).values(
-          w.exercises.map(([name, sets, reps], position) => ({
+          w.exercises.map((e, position) => ({
             templateId: tpl.id,
-            exerciseId: byName.get(name)!,
+            exerciseId: inserted.find((x) => x.name === e.name)!.id,
             position,
-            targetSets: sets,
-            targetReps: reps,
+            targetSets: e.sets,
+            targetReps: e.reps,
+            targetWeightKg: e.weightKg ?? null,
           })),
         );
       }

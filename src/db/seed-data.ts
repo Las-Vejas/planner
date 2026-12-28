@@ -7,54 +7,38 @@ export const seedSubjects = [
   { name: "Computer Science", color: "#f97316" },
 ];
 
-export const seedExercises = [
-  { name: "Bench Press", muscleGroup: "Chest" },
-  { name: "Overhead Press", muscleGroup: "Shoulders" },
-  { name: "Incline Dumbbell Press", muscleGroup: "Chest" },
-  { name: "Lateral Raise", muscleGroup: "Shoulders" },
-  { name: "Triceps Pushdown", muscleGroup: "Triceps" },
-  { name: "Deadlift", muscleGroup: "Back" },
-  { name: "Pull-up", muscleGroup: "Back" },
-  { name: "Barbell Row", muscleGroup: "Back" },
-  { name: "Face Pull", muscleGroup: "Shoulders" },
-  { name: "Biceps Curl", muscleGroup: "Biceps" },
-  { name: "Squat", muscleGroup: "Legs" },
-  { name: "Romanian Deadlift", muscleGroup: "Hamstrings" },
-  { name: "Leg Press", muscleGroup: "Legs" },
-  { name: "Leg Curl", muscleGroup: "Hamstrings" },
-  { name: "Calf Raise", muscleGroup: "Calves" },
-];
+type SeedExercise = { name: string; equipment: string; sets: number; reps: number; weightKg?: number };
 
-/** [exercise name, sets, reps] */
-export const seedWorkouts: { name: string; exercises: [string, number, number][] }[] = [
+/** Weights are only filled in where they are known. The rest are added on the Gym page. */
+export const seedWorkouts: { name: string; exercises: SeedExercise[] }[] = [
   {
     name: "Push",
     exercises: [
-      ["Bench Press", 4, 8],
-      ["Overhead Press", 3, 8],
-      ["Incline Dumbbell Press", 3, 10],
-      ["Lateral Raise", 3, 12],
-      ["Triceps Pushdown", 3, 12],
+      { name: "Chest Press", equipment: "Machine", sets: 3, reps: 12, weightKg: 37.5 },
+      { name: "Shoulder Press", equipment: "Machine", sets: 3, reps: 10, weightKg: 17.5 },
+      { name: "Pec Deck Fly", equipment: "Machine", sets: 3, reps: 12, weightKg: 40 },
+      { name: "Lateral Raise", equipment: "Dumbbell", sets: 3, reps: 12 },
+      { name: "Triceps Pushdown", equipment: "Cable", sets: 3, reps: 12 },
     ],
   },
   {
     name: "Pull",
     exercises: [
-      ["Deadlift", 3, 5],
-      ["Pull-up", 3, 8],
-      ["Barbell Row", 3, 8],
-      ["Face Pull", 3, 15],
-      ["Biceps Curl", 3, 12],
+      { name: "Lat Pulldown", equipment: "Cable (Single)", sets: 3, reps: 12, weightKg: 45 },
+      { name: "Seated Row", equipment: "Machine", sets: 3, reps: 12 },
+      { name: "Face Pull", equipment: "Cable", sets: 3, reps: 15 },
+      { name: "Preacher Curl", equipment: "Machine", sets: 3, reps: 10, weightKg: 20 },
+      { name: "Hammer Curl", equipment: "Dumbbell", sets: 3, reps: 12 },
     ],
   },
   {
     name: "Legs",
     exercises: [
-      ["Squat", 4, 6],
-      ["Romanian Deadlift", 3, 8],
-      ["Leg Press", 3, 10],
-      ["Leg Curl", 3, 12],
-      ["Calf Raise", 4, 12],
+      { name: "Leg Press", equipment: "Machine", sets: 3, reps: 10 },
+      { name: "Romanian Deadlift", equipment: "Dumbbell", sets: 3, reps: 10 },
+      { name: "Leg Extension", equipment: "Machine", sets: 3, reps: 12 },
+      { name: "Leg Curl", equipment: "Machine", sets: 3, reps: 12 },
+      { name: "Calf Raise", equipment: "Machine", sets: 4, reps: 12 },
     ],
   },
 ];

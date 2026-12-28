@@ -8,6 +8,20 @@
       "when": 1797800801854,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798467544632,
+      "tag": "0001_gym_presets",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798467545356,
+      "tag": "0002_reseed_workouts",
+      "breakpoints": true
     }
   ]
 }
