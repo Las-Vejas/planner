@@ -124,3 +124,16 @@ export function formatDuration(min: number) {
   if (h === 0) return `${m} min`;
   return m === 0 ? `${h} h` : `${h} h ${m}`;
 }
+
+/** Weekday names in ISO order, Monday first. */
+export const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+export const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
+
+/** ISO weekdays in words: "every day", "Monday to Friday", "Mon, Wed". */
+export function daysText(days: number[]) {
+  const key = days.join("");
+  if (key === "1234567") return "every day";
+  if (key === "12345") return "Monday to Friday";
+  if (key === "67") return "weekends";
+  return days.map((d) => WEEKDAYS[d - 1].slice(0, 3)).join(", ");
+}

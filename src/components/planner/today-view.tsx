@@ -13,7 +13,9 @@ import { pickFeatured, splitDay, timerSeconds } from "@/lib/now";
 import { cn } from "@/lib/utils";
 import { BlockDialog } from "./block-dialog";
 import { DayAside, DayHead, DayRows } from "./day-parts";
+import type { HabitDay } from "@/server/habit-queries";
 import type { SearchHit } from "@/server/search-actions";
+import { HabitList } from "./habit-list";
 import type { DayViewData } from "./types";
 import { useDay } from "./use-day";
 import { formatClock, saveTimer, secondsLeft, useFocusTimer } from "./use-focus-timer";
@@ -39,7 +41,15 @@ function useNow(serverNow: number, fast: boolean) {
 }
 
 /** Today on Field Sheet: what's on now sits on the colour, the rest of the day on the sheet. Render with `key={date}`. */
-export function TodayView({ data, serverNow }: { data: DayViewData; serverNow: number }) {
+export function TodayView({
+  data,
+  habits,
+  serverNow,
+}: {
+  data: DayViewData;
+  habits: HabitDay[];
+  serverNow: number;
+}) {
   const { date, subjects } = data;
   const router = useRouter();
   const day = useDay(data);
@@ -236,6 +246,7 @@ export function TodayView({ data, serverNow }: { data: DayViewData; serverNow: n
             )}
           </>
         )}
+        <HabitList habits={habits} today={date} />
       </SheetPage>
       <BlockDialog {...day.dialogProps} />
     </>

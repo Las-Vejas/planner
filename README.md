@@ -35,6 +35,13 @@ A self-hosted personal planner for exam revision, gym, piano and reading. Built 
 - **Mark done** logs the workout with those numbers and ticks off that day's gym block. **Log with changes** is for days that went differently.
 - With `ANTHROPIC_API_KEY` set, **Import screenshots** reads a finished workout from Bevel screenshots with Claude. You check it before it is saved.
 
+**Habits**
+
+- Add any habit in Settings and choose the weekdays it is due. Today lists them with a tick and the current streak.
+- A streak counts the times in a row you did it. Days it isn't due never break it, and today only counts against it once the day is over.
+- Tap a habit on Today to see the best streak and correct the last 7 days.
+- A habit can be linked to an activity, such as piano. Finishing one of those blocks ticks it, and Rest days don't break its streak.
+
 The Piano and Reading tabs are placeholders until their phases are built.
 
 ## Environment variables

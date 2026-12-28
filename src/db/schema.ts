@@ -249,6 +249,30 @@ export const readingLogs = pgTable(
   (t) => [index("reading_logs_date_idx").on(t.date)],
 );
 
+/* ---------- Habits ---------- */
+
+export const habits = pgTable("habits", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  /** Finishing a block of this kind ticks the habit. Null = only ticked by hand. */
+  kind: activityKindEnum("kind"),
+  /** ISO weekdays (1=Mon … 7=Sun) it is due on; null = every day. */
+  weekdays: smallint("weekdays").array(),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+/** One row per day a habit was ticked by hand. */
+export const habitLogs = pgTable(
+  "habit_logs",
+  {
+    habitId: integer("habit_id")
+      .notNull()
+      .references(() => habits.id, { onDelete: "cascade" }),
+    date: date("date", { mode: "string" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.habitId, t.date] })],
+);
+
 /* ---------- Types ---------- */
 
 export type DayType = (typeof dayTypeEnum.enumValues)[number];
@@ -256,4 +280,5 @@ export type ActivityKind = (typeof activityKindEnum.enumValues)[number];
 export type Subject = typeof subjects.$inferSelect;
 export type Exam = typeof exams.$inferSelect;
 export type Block = typeof blocks.$inferSelect;
+export type Habit = typeof habits.$inferSelect;
 export type TemplateBlock = typeof templateBlocks.$inferSelect;

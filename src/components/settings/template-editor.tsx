@@ -5,7 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { DayType } from "@/db/schema";
 import { ACTIVITIES, OTHER_KINDS } from "@/lib/activities";
-import { formatDuration } from "@/lib/dates";
+import { ALL_DAYS, daysText, formatDuration } from "@/lib/dates";
 import type { TemplateBlockInput } from "@/lib/plan-generator";
 import { cn } from "@/lib/utils";
 import { saveTemplate } from "@/server/settings-actions";
@@ -14,10 +14,7 @@ import { DayTypePicker } from "@/components/planner/day-type-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BUTTON, CONTROL, EditRow, Field, useAction } from "./parts";
-
-const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
+import { BUTTON, CONTROL, EditRow, Field, useAction, WeekdayPicker } from "./parts";
 
 /** Select values: "slot:1", "slot:2" or an activity kind. */
 function toValue(b: TemplateBlockInput) {
@@ -34,14 +31,6 @@ function blockLabel(b: TemplateBlockInput) {
 }
 
 const blockDays = (b: TemplateBlockInput) => (b.weekdays?.length ? b.weekdays : ALL_DAYS);
-
-function daysText(days: number[]) {
-  const key = days.join("");
-  if (key === "1234567") return "every day";
-  if (key === "12345") return "Monday to Friday";
-  if (key === "67") return "weekends";
-  return days.map((d) => WEEKDAYS[d - 1].slice(0, 3)).join(", ");
-}
 
 export function TemplateEditor({ templates }: { templates: Record<DayType, TemplateBlockInput[]> }) {
   const [dayType, setDayType] = useState<DayType>("study");
@@ -136,26 +125,7 @@ export function TemplateEditor({ templates }: { templates: Record<DayType, Templ
                 />
               </Field>
             </div>
-            <div className="grid grid-cols-7 gap-1" role="group" aria-label="Weekdays">
-              {WEEKDAYS.map((label, d) => {
-                const on = blockDays(row).includes(d + 1);
-                return (
-                  <button
-                    key={label}
-                    type="button"
-                    aria-label={label}
-                    aria-pressed={on}
-                    onClick={() => toggleWeekday(i, d + 1)}
-                    className={cn(
-                      "min-h-11 rounded-field-small border border-field-line text-[15px] text-field-muted",
-                      on && "border-field-accent bg-field-accent/20 font-[550] text-field-ink",
-                    )}
-                  >
-                    {label[0]}
-                  </button>
-                );
-              })}
-            </div>
+            <WeekdayPicker value={blockDays(row)} onToggle={(day) => toggleWeekday(i, day)} />
             <Button
               variant="ghost"
               className={cn(BUTTON, "-ml-3 justify-self-start text-field-muted")}

@@ -20,6 +20,8 @@ const TABLES = {
   practiceLogPieces: schema.practiceLogPieces,
   books: schema.books,
   readingLogs: schema.readingLogs,
+  habits: schema.habits,
+  habitLogs: schema.habitLogs,
 };
 
 /** Downloads every table as one JSON file. */

@@ -3,6 +3,7 @@
 import { useTransition } from "react";
 import { ChevronDown } from "lucide-react";
 import { toast } from "sonner";
+import { WEEKDAYS } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import type { ActionResult } from "@/server/planner-actions";
 
@@ -71,5 +72,30 @@ export function Field({ label, className, children }: { label: string; className
       {label}
       {children}
     </label>
+  );
+}
+
+export function WeekdayPicker({ value, onToggle }: { value: number[]; onToggle: (day: number) => void }) {
+  return (
+    <div className="grid grid-cols-7 gap-1" role="group" aria-label="Weekdays">
+      {WEEKDAYS.map((label, d) => {
+        const on = value.includes(d + 1);
+        return (
+          <button
+            key={label}
+            type="button"
+            aria-label={label}
+            aria-pressed={on}
+            onClick={() => onToggle(d + 1)}
+            className={cn(
+              "min-h-11 rounded-field-small border border-field-line text-[15px] text-field-muted",
+              on && "border-field-accent bg-field-accent/20 font-[550] text-field-ink",
+            )}
+          >
+            {label[0]}
+          </button>
+        );
+      })}
+    </div>
   );
 }

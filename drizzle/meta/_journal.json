@@ -22,6 +22,13 @@
       "when": 1798467545356,
       "tag": "0002_reseed_workouts",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798471897106,
+      "tag": "0003_habits",
+      "breakpoints": true
     }
   ]
 }

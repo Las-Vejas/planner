@@ -3,10 +3,12 @@ import { Download } from "lucide-react";
 import { HeroText } from "@las-vejas/field/sheet";
 import { SheetPage } from "@las-vejas/field/sheet";
 import { BUTTON } from "@/components/settings/parts";
+import { HabitsEditor } from "@/components/settings/habits-editor";
 import { SubjectsEditor } from "@/components/settings/subjects-editor";
 import { TemplateEditor } from "@/components/settings/template-editor";
 import { Button } from "@/components/ui/button";
 import { formatLong, todayLocal } from "@/lib/dates";
+import { getHabits } from "@/server/habit-queries";
 import { getSubjectsWithExams, getTemplates } from "@/server/queries";
 
 /** Keep the previous page up until this one is ready, so the two can dissolve into each other. */
@@ -14,7 +16,7 @@ export const instant = false;
 
 export default async function SettingsPage() {
   await io();
-  const [subjects, templates] = await Promise.all([getSubjectsWithExams(), getTemplates()]);
+  const [subjects, templates, habits] = await Promise.all([getSubjectsWithExams(), getTemplates(), getHabits()]);
   const today = todayLocal();
 
   return (
@@ -22,6 +24,12 @@ export default async function SettingsPage() {
       <div className="@container">
         <Section title="Subjects and exams">
           <SubjectsEditor subjects={subjects} today={today} />
+        </Section>
+        <Section
+          title="Habits"
+          description="Tick them off on Today. A streak only breaks when you miss a day the habit is due."
+        >
+          <HabitsEditor habits={habits} />
         </Section>
         <Section
           title="Plan templates"
