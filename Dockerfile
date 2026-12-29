@@ -14,7 +14,9 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build \
+# A failing test stops the build, so the version that is live stays live.
+RUN npm test \
+ && npm run build \
  && npx esbuild scripts/migrate.ts scripts/seed.ts \
       --bundle --platform=node --target=node22 --format=cjs --outdir=dist-scripts
 

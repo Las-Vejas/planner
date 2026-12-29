@@ -44,3 +44,7 @@ next-env.d.ts
 /dist-scripts
 
 !.env.example
+
+# end-to-end tests
+/test-results/
+/playwright-report/

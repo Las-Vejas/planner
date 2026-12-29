@@ -84,8 +84,14 @@ To run the production container locally instead: `docker compose up --build` (ap
 | `npm run db:migrate`  | Apply migrations                                          |
 | `npm run db:seed`     | Seed data. Each part only runs when its table is empty.   |
 | `npm run db:studio`   | Drizzle Studio                                            |
+| `npm test`            | Quick tests of the logic, no database needed              |
+| `npm run test:e2e`    | Builds the app and tests it in a browser                  |
 
 The schema lives in `src/db/schema.ts`. After changing it, run `npm run db:generate` and commit the new files in `drizzle/`.
+
+### Tests
+
+The quick tests also run while the Docker image is built, so a version that fails them never goes live. The browser tests start their own throwaway database, so they can't touch real data. They need a browser once: `npx playwright install chromium`. GitHub runs both on every push to `main`.
 
 ## Docker
 
