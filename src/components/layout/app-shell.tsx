@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { SheetShell } from "@las-vejas/field/sheet";
 import { ActivityIcon } from "@/components/planner/activity-icon";
 import { addDays, formatDayMonth, formatWeekdayShort, todayLocal } from "@/lib/dates";
@@ -17,12 +17,13 @@ function dayLabel(date: string) {
 
 export function AppShell({ sidebar, children }: { sidebar: boolean; children: React.ReactNode }) {
   const router = useRouter();
+  const reading = usePathname() === "/reading";
   return (
     <SheetShell
       name="Planner"
       pages={TAB_ITEMS}
       settings={SETTINGS}
-      add={{ label: "Add block", on: ["/", "/plan"] }}
+      add={{ label: reading ? "Add book" : "Add block", on: ["/", "/plan", "/reading"] }}
       search={{
         place: "your plan",
         find: searchBlocks,

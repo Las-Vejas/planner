@@ -42,7 +42,13 @@ A self-hosted personal planner for exam revision, gym, piano and reading. Built 
 - Tap a habit on Today to see the best streak and correct the last 7 days.
 - A habit can be linked to an activity, such as piano. Finishing one of those blocks ticks it, and Rest days don't break its streak.
 
-The Piano and Reading tabs are placeholders until their phases are built.
+**Reading**
+
+- Books you're reading stand on a shelf with their covers. Tap one to update your page or mark it finished.
+- Finished books stand spine out below, and longer books are thicker.
+- **Add book** looks a book up on [Open Library](https://openlibrary.org) for its author, page count and cover. What you type is sent there. You can also fill in a book by hand, and it gets a drawn cover.
+
+The Piano tab is a placeholder until its phase is built.
 
 ## Environment variables
 

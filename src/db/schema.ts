@@ -234,6 +234,11 @@ export const books = pgTable("books", {
   author: text("author"),
   totalPages: integer("total_pages").notNull(),
   status: bookStatusEnum("status").notNull().default("to_read"),
+  /** The page it was on when it was added. Pages read since then are in `reading_logs`. */
+  startPage: integer("start_page").notNull().default(0),
+  finishedOn: date("finished_on", { mode: "string" }),
+  /** Open Library's number for the cover. Without one, the app draws a cover. */
+  coverId: integer("cover_id"),
 });
 
 export const readingLogs = pgTable(

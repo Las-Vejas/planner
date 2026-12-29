@@ -93,6 +93,7 @@ function fmt(date: string, options: Intl.DateTimeFormatOptions): string {
 
 export const formatWeekdayShort = (date: string) => fmt(date, { weekday: "short" });
 export const formatDayMonth = (date: string) => fmt(date, { day: "numeric", month: "short" });
+export const formatDayMonthYear = (date: string) => fmt(date, { day: "numeric", month: "short", year: "numeric" });
 export const formatLong = (date: string) =>
   fmt(date, { weekday: "long", day: "numeric", month: "long" });
 
