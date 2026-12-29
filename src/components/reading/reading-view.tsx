@@ -76,7 +76,11 @@ function FacingBook({ book, onOpen }: { book: Book; onOpen: () => void }) {
         className="block w-full text-left"
       >
         <span className="block pr-3 md:pr-6">
-          <BookCover book={book} />
+          {/* Picked up a little under the mouse. */}
+          <BookCover
+            book={book}
+            className="origin-bottom transition-transform duration-300 ease-field group-hover:-translate-y-2 group-hover:-rotate-2 group-has-focus-visible:-translate-y-2 group-has-focus-visible:-rotate-2 motion-reduce:transition-none"
+          />
         </span>
         {/* The last book's piece of shelf runs on to the edge. */}
         <span aria-hidden className="block h-2 bg-field-line group-last:w-[2000px]" />
@@ -118,7 +122,7 @@ function FinishedShelf({ books, today, onEdit }: { books: Book[]; today: string;
               onClick={() => setPickedId(book.id)}
               style={spineSize(book)}
               className={cn(
-                "flex translate-y-[14px] items-center justify-center rounded-t-[4px] px-1 pt-2 pb-[22px] transition-transform duration-field-move ease-field -outline-offset-4 aria-pressed:translate-y-0 motion-reduce:transition-none",
+                "flex translate-y-[14px] items-center justify-center rounded-t-[4px] px-1 pt-2 pb-[22px] transition-transform duration-field-move ease-field -outline-offset-4 not-aria-pressed:hover:translate-y-[5px] aria-pressed:translate-y-0 motion-reduce:transition-none",
                 bookColour(book.id),
               )}
             >
