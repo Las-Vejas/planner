@@ -71,10 +71,13 @@ export function DayHead({
 export function DayRows({
   blocks,
   day,
+  cards,
   reorder = false,
 }: {
   blocks: Block[];
   day: Day;
+  /** Said on flashcard blocks that aren't done yet, such as "24 cards due". */
+  cards?: string;
   reorder?: boolean;
 }) {
   return (
@@ -83,6 +86,7 @@ export function DayRows({
         <Row
           key={b.id}
           block={b}
+          extra={b.kind === "flashcards" && !b.done ? cards : undefined}
           subjects={day.dialogProps.subjects}
           onEdit={() => day.openEdit(b)}
           onToggle={(done) => day.toggle(b.id, done)}
@@ -98,7 +102,7 @@ export function DayRows({
 }
 
 /** Beside the day's blocks: how much is done, and what kind of day it is. */
-export function DayAside({ title, day }: { title: string; day: Day }) {
+export function DayAside({ title, day, children }: { title: string; day: Day; children?: React.ReactNode }) {
   return (
     <>
       <div className="mt-7 md:mt-2.5 md:max-[1081px]:group-data-[sidebar=true]/sheet:mt-7">
@@ -116,6 +120,7 @@ export function DayAside({ title, day }: { title: string; day: Day }) {
           />
         </div>
       </div>
+      {children}
       <div className="mt-7">
         <h3 className="mb-2.5 text-[15px] font-[550]">Kind of day</h3>
         <DayTypePicker className="w-full" value={day.dayType} onChange={day.changeType} />
@@ -126,12 +131,14 @@ export function DayAside({ title, day }: { title: string; day: Day }) {
 
 function Row({
   block,
+  extra,
   subjects,
   onEdit,
   onToggle,
   reorder,
 }: {
   block: Block;
+  extra?: string;
   subjects: SubjectOption[];
   onEdit: () => void;
   onToggle: (done: boolean) => void;
@@ -165,6 +172,7 @@ function Row({
               />
             )}
             {formatDuration(block.durationMin)}
+            {extra && `, ${extra}`}
             {block.note && `, ${block.note}`}
           </small>
         </span>

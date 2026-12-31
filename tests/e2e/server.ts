@@ -4,7 +4,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
-import { APP_PORT, DATABASE_URL, DB_PORT } from "./ports";
+import { startApps } from "./apps";
+import { APP_PORT, APPS_URL, DATABASE_URL, DB_PORT } from "./ports";
 
 const dir = mkdtempSync(join(tmpdir(), "planner-test-"));
 // The database library may end the process itself, so this can't wait for stop().
@@ -24,7 +25,15 @@ async function main() {
   await pg.start();
   await pg.createDatabase("planner_test");
 
-  const env = { ...process.env, DATABASE_URL };
+  await startApps();
+  const env = {
+    ...process.env,
+    DATABASE_URL,
+    STUDY_URL: `${APPS_URL}/study`,
+    STUDY_TOKEN: "sample-study",
+    RECALL_URL: `${APPS_URL}/recall/`,
+    RECALL_TOKEN: "sample-recall",
+  };
   for (const script of ["scripts/migrate.ts", "scripts/seed.ts"]) {
     execFileSync(process.execPath, ["--import", "tsx", script], { env, stdio: "inherit" });
   }

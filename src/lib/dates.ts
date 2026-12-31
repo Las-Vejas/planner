@@ -31,6 +31,9 @@ export function localToInstant(date: string, time: string): Date {
   return new Date(asUtc - offset);
 }
 
+/** "HH:MM" in Europe/Luxembourg. */
+export const timeLocal = (at: Date) => localTimeFmt.format(at);
+
 /** Minutes since midnight in Europe/Luxembourg. */
 export function minutesLocal(now: Date = new Date()): number {
   return toMinutes(localTimeFmt.format(now));

@@ -42,6 +42,12 @@ A self-hosted personal planner for exam revision, gym, piano and reading. Built 
 - Tap a habit on Today to see the best streak and correct the last 7 days.
 - A habit can be linked to an activity, such as piano. Finishing one of those blocks ticks it, and Rest days don't break its streak.
 
+**Study and Recall**
+
+- Today shows the next exam from Study and the cards due in Recall, when they are connected (see the variables below).
+- **Start timer** on a study block starts Study's timer on the subject with the same name, and opens it. Study keeps the time. If Study can't be reached or has no such subject, Planner's own timer starts instead.
+- Planner asks both apps after the page is up, so it works the same when one of them is down.
+
 **Reading**
 
 - Books you're reading stand on a shelf with their covers. Tap one to update your page or mark it finished.
@@ -56,6 +62,8 @@ The Piano tab is a placeholder until its phase is built.
 | --------------- | -------- | ------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`  | yes      | Postgres connection string, e.g. `postgres://planner:secret@db:5432/planner`                |
 | `ANTHROPIC_API_KEY` | no | Claude API key, only for importing workout screenshots. The screenshots are sent to Anthropic. Set it as a **secret**. |
+| `STUDY_URL`, `STUDY_TOKEN` | no | Address of Study, and a token from its Settings, Connections with the scopes Read and Write. Set the token as a **secret**. |
+| `RECALL_URL`, `RECALL_TOKEN` | no | Address of Recall, and an API token from its account settings. Set the token as a **secret**. |
 
 The app has no login of its own. Access is controlled in front of it (Orchard's access protection, see below).
 

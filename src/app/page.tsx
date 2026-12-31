@@ -1,6 +1,7 @@
 import { io } from "next/cache";
 import { TodayView } from "@/components/planner/today-view";
 import { todayLocal } from "@/lib/dates";
+import { isConnected } from "@/server/connections";
 import { getHabitsForDay } from "@/server/habit-queries";
 import { getDayViewData } from "@/server/queries";
 
@@ -12,5 +13,13 @@ export default async function TodayPage() {
   const now = new Date();
   const today = todayLocal(now);
   const [data, habits] = await Promise.all([getDayViewData(today, today), getHabitsForDay(today)]);
-  return <TodayView key={today} data={data} habits={habits} serverNow={now.getTime()} />;
+  return (
+    <TodayView
+      key={today}
+      data={data}
+      habits={habits}
+      connected={{ study: isConnected("study"), recall: isConnected("recall") }}
+      serverNow={now.getTime()}
+    />
+  );
 }

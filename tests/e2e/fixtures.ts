@@ -1,13 +1,14 @@
 import { test as base, expect } from "@playwright/test";
 import postgres from "postgres";
 import { todayLocal } from "../../src/lib/dates";
-import { DATABASE_URL } from "./ports";
+import type { AppsState } from "./apps";
+import { APPS_URL, DATABASE_URL } from "./ports";
 
 type Sql = ReturnType<typeof postgres>;
 type NewBlock = { date?: string; startTime: string; durationMin: number; kind: string; done?: boolean };
 
 /** Every test starts with an empty plan and fails if the page reports an error. */
-export const test = base.extend<{ sql: Sql; addBlocks: (blocks: NewBlock[]) => Promise<void>; watch: void }>({
+export const test = base.extend<{ sql: Sql; addBlocks: (blocks: NewBlock[]) => Promise<void>; watch: void; setApps: (state: AppsState) => Promise<string[]> }>({
   sql: async ({}, provide) => {
     const sql = postgres(DATABASE_URL, { max: 1, onnotice: () => {} });
     await sql`truncate days, blocks, habits, habit_logs, exams, books, reading_logs restart identity cascade`;
@@ -23,6 +24,15 @@ export const test = base.extend<{ sql: Sql; addBlocks: (blocks: NewBlock[]) => P
           values (${date}, ${position}, ${b.startTime}, ${b.kind}, ${b.durationMin}, ${b.done ?? false})`;
       }
     });
+  },
+  /** Sets what the pretend Study and Recall say. Without it, both are down. Gives back the timers started so far. */
+  setApps: async ({}, provide) => {
+    const set = async (state: AppsState) => {
+      const res = await fetch(`${APPS_URL}/set`, { method: "POST", body: JSON.stringify(state) });
+      return (await res.json()) as string[];
+    };
+    await provide(set);
+    await set({});
   },
   watch: [
     async ({ page, sql }, provide) => {

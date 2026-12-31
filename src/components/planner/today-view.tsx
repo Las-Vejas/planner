@@ -1,22 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
 import type { Block } from "@/db/schema";
+import { toast } from "sonner";
 import { HeroText, sheetButton } from "@las-vejas/field/sheet";
 import { SheetPage, useSheetControls } from "@las-vejas/field/sheet";
 import { activityLabel } from "@/lib/activities";
+import { cardsText } from "@/lib/connections";
 import { addDays, addMinutesToTime, formatDuration, formatLong, minutesLocal, todayLocal, toMinutes } from "@/lib/dates";
 import { pickFeatured, splitDay, timerSeconds } from "@/lib/now";
 import { cn } from "@/lib/utils";
 import { BlockDialog } from "./block-dialog";
+import { ConnectedItems, type Connected } from "./connected";
 import { DayAside, DayHead, DayRows } from "./day-parts";
 import type { HabitDay } from "@/server/habit-queries";
 import type { SearchHit } from "@/server/search-actions";
+import { startStudyTimer } from "@/server/study-actions";
 import { HabitList } from "./habit-list";
 import type { DayViewData } from "./types";
+import { useConnections } from "./use-connections";
 import { useDay } from "./use-day";
 import { formatClock, saveTimer, secondsLeft, useFocusTimer } from "./use-focus-timer";
 
@@ -44,16 +49,20 @@ function useNow(serverNow: number, fast: boolean) {
 export function TodayView({
   data,
   habits,
+  connected,
   serverNow,
 }: {
   data: DayViewData;
   habits: HabitDay[];
+  connected: Connected;
   serverNow: number;
 }) {
   const { date, subjects } = data;
   const router = useRouter();
   const day = useDay(data);
   const timer = useFocusTimer(date);
+  const { study, recall } = useConnections(connected.study || connected.recall) ?? {};
+  const [starting, startStudy] = useTransition();
   const [focus, setFocus] = useState(false);
   const [reorder, setReorder] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
@@ -67,6 +76,9 @@ export function TodayView({
   const timed = timer && day.blocks.find((b) => b.id === timer.blockId && !b.done);
   const picked = pickFeatured(day.blocks, minutes);
   const block = timed || picked?.block || null;
+  const cards = recall?.state === "ok" && recall.data.due > 0 ? { text: cardsText(recall.data.due), url: recall.url } : null;
+  // On a study block, Study's timer takes the place of Planner's own.
+  const studying = !timed && block?.kind === "subject" && study?.state === "ok" ? study.data.timer : null;
   const { later, earlier } = splitDay(day.blocks, minutes, block?.id ?? null);
   const inFocus = focus && Boolean(timed);
 
@@ -96,6 +108,17 @@ export function TodayView({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [inFocus]);
+
+  /** Study keeps the time for its subjects. If it can't start, Planner's own timer does. */
+  function start() {
+    if (!block || timed || block.kind !== "subject" || !connected.study) return openFocus();
+    startStudy(async () => {
+      const result = await startStudyTimer(block.id).catch(() => ({ ok: false as const, error: "Can’t reach Study" }));
+      if (result.ok) return window.location.assign(result.url);
+      toast(`${result.error}, so this timer isn’t saved there`);
+      openFocus();
+    });
+  }
 
   function openFocus() {
     if (!block) return;
@@ -133,6 +156,7 @@ export function TodayView({
   const left = timed && timer ? secondsLeft(timer, now) : 0;
   const label = (b: Block) => activityLabel(b.kind, b.subjectId, subjects);
   const following = later[0];
+  const items = <ConnectedItems on={connected} now={study && recall ? { study, recall } : null} today={date} />;
 
   return (
     <>
@@ -149,6 +173,8 @@ export function TodayView({
                     : timed
                       ? `${timer?.endsAt === undefined ? "Timer paused" : "Timer on"}, ${formatClock(left)} left`
                       : whenText(block, picked?.state === "now", minutes)}
+                  {studying && `. Study’s timer is ${studying.paused ? "paused" : "on"}${studying.subject && studying.subject !== label(block) ? ` for ${studying.subject}` : ""}`}
+                  {!timed && block.kind === "flashcards" && cards && `. ${cards.text}`}
                   {block.note && `. ${block.note}`}
                 </>
               }
@@ -164,9 +190,25 @@ export function TodayView({
               <button type="button" className={sheetButton()} onClick={() => finish(block)}>
                 Mark done
               </button>
-              <button ref={startButton} type="button" className={sheetButton({ main: true })} onClick={openFocus}>
-                {timed ? "Open timer" : "Start timer"}
-              </button>
+              {studying && study?.state === "ok" ? (
+                <a href={`${study.url}/timer`} className={sheetButton({ main: true })}>
+                  Open timer
+                </a>
+              ) : !timed && block.kind === "flashcards" && cards ? (
+                <a href={`${cards.url}/study/all`} className={sheetButton({ main: true })}>
+                  Study cards
+                </a>
+              ) : (
+                <button
+                  ref={startButton}
+                  type="button"
+                  className={cn(sheetButton({ main: true }), "disabled:opacity-60")}
+                  disabled={starting}
+                  onClick={start}
+                >
+                  {timed ? "Open timer" : starting ? "Starting" : "Start timer"}
+                </button>
+              )}
             </HeroText>
           ) : day.blocks.length ? (
             <HeroText
@@ -229,23 +271,29 @@ export function TodayView({
           time: following?.startTime,
           onClick: leaveFocus,
         }}
-        aside={<DayAside title="Done today" day={day} />}
+        aside={
+          <DayAside title="Done today" day={day}>
+            <div className="max-md:hidden">{items}</div>
+          </DayAside>
+        }
       >
         <DayHead title={formatLong(date)} day={day} reorder={reorder} onReorder={setReorder} />
         {reorder ? (
           <DayRows blocks={day.blocks} day={day} reorder />
         ) : (
           <>
-            {later.length > 0 && <DayRows blocks={later} day={day} />}
+            {later.length > 0 && <DayRows blocks={later} day={day} cards={cards?.text} />}
             {later.length === 0 && block && <p className={GROUP}>Nothing after this.</p>}
             {earlier.length > 0 && (
               <>
                 <h3 className={GROUP}>Earlier</h3>
-                <DayRows blocks={earlier} day={day} />
+                <DayRows blocks={earlier} day={day} cards={cards?.text} />
               </>
             )}
           </>
         )}
+        {/* On phones the narrow column is at the very end, too far down for these. */}
+        {(connected.study || connected.recall) && <div className="flex gap-5 pt-8 md:hidden">{items}</div>}
         <HabitList habits={habits} today={date} />
       </SheetPage>
       <BlockDialog {...day.dialogProps} />
