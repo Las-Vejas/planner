@@ -61,6 +61,9 @@ test("Planner's own timer steps in when Study can't start one", async ({ page, s
   await expect(page.getByText(/this timer isn’t saved there/)).toBeVisible();
   await page.getByRole("button", { name: "Finish" }).click();
 
+  // After noon the finished block was the day's last, so open it again to have one to start.
+  await expect.poll(async () => (await sql`select id from blocks where done`).length).toBe(1);
+  await sql`update blocks set done = false`;
   await setApps({ study: { ...study, subjects: [] }, recall: [] });
   await page.reload();
   await page.getByRole("button", { name: "Start timer" }).click();
