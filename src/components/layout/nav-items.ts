@@ -1,6 +1,8 @@
-import { BookOpen, CalendarDays, CupSoda, Dumbbell, House, Music, Settings, type LucideIcon } from "lucide-react";
+import { BookOpen, CalendarDays, Dumbbell, House, Music, Settings } from "lucide-react";
+import type { ComponentType, SVGProps } from "react";
+import { MonsterIcon } from "@/components/drinks/drink-icon";
 
-export type NavItem = { href: string; label: string; icon: LucideIcon };
+export type NavItem = { href: string; label: string; icon: ComponentType<SVGProps<SVGSVGElement>> };
 
 /** Bottom tab bar on phones. */
 export const TAB_ITEMS: NavItem[] = [
@@ -9,7 +11,7 @@ export const TAB_ITEMS: NavItem[] = [
   { href: "/gym", label: "Gym", icon: Dumbbell },
   { href: "/piano", label: "Piano", icon: Music },
   { href: "/reading", label: "Reading", icon: BookOpen },
-  { href: "/drinks", label: "Drinks", icon: CupSoda },
+  { href: "/drinks", label: "Drinks", icon: MonsterIcon },
 ];
 
 export const SETTINGS: NavItem = { href: "/settings", label: "Settings", icon: Settings };

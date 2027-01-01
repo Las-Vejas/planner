@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import type { DrinkKind } from "@/db/schema";
 import { DRINKS, type DrinkCounts } from "@/lib/drinks";
 import { cn } from "@/lib/utils";
+import { DrinkIcon } from "./drink-icon";
 import { useLogDrink } from "./use-log-drink";
 
 /** On Today: log a can, or see the year. */
@@ -40,13 +41,14 @@ export function DrinkButtons({ counts, className }: { counts: DrinkCounts; class
           onClick={() => log(kind)}
           className="flex min-h-16 items-center gap-3 rounded-field-control bg-field-sunk px-4 text-left transition-transform duration-field-press active:scale-[0.98] motion-reduce:transition-none"
         >
-          <Plus aria-hidden className="shrink-0 text-field-muted" />
-          <span className="min-w-0">
+          <DrinkIcon kind={kind} />
+          <span className="min-w-0 flex-1">
             <b className="block truncate text-[16px] leading-[1.4] font-[550]">{label}</b>
             <small className="block text-[14px] leading-[1.4] text-field-muted">
               {view[kind] === 0 ? "None today" : `${view[kind]} today`}
             </small>
           </span>
+          <Plus aria-hidden className="shrink-0 text-field-muted" />
         </button>
       ))}
     </div>

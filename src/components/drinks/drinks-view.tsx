@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, CupSoda } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { HeroText, SHEET_ICON, sheetButton, SheetPage } from "@las-vejas/field/sheet";
 import { BUTTON } from "@/components/settings/parts";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { cansText, countByKind, drinkLabel, DRINKS, weeklyAverage } from "@/lib/
 import { cn } from "@/lib/utils";
 import { DrinkButtons } from "./drink-buttons";
 import { DrinkDialog } from "./drink-dialog";
+import { DrinkIcon } from "./drink-icon";
 import { MonthStrips } from "./month-strips";
 import { useLogDrink } from "./use-log-drink";
 
@@ -124,7 +125,7 @@ export function DrinksView({ drinks, today }: { drinks: Drink[]; today: string }
                     aria-label={`Edit ${drinkLabel(d.kind)}, ${dayText(d.date, today)}, ${d.time}`}
                     onClick={() => setOpenId(d.id)}
                   >
-                    <CupSoda aria-hidden />
+                    <DrinkIcon kind={d.kind} />
                     <span className="min-w-0 flex-1">
                       <b className="block truncate text-[16px] leading-[1.4] font-[550]">{drinkLabel(d.kind)}</b>
                       <small className="block text-[14px] leading-[1.4] text-field-muted">{dayText(d.date, today)}</small>
