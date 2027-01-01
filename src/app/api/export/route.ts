@@ -22,6 +22,7 @@ const TABLES = {
   readingLogs: schema.readingLogs,
   habits: schema.habits,
   habitLogs: schema.habitLogs,
+  drinks: schema.drinks,
 };
 
 /** Downloads every table as one JSON file. */

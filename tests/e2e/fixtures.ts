@@ -11,7 +11,7 @@ type NewBlock = { date?: string; startTime: string; durationMin: number; kind: s
 export const test = base.extend<{ sql: Sql; addBlocks: (blocks: NewBlock[]) => Promise<void>; watch: void; setApps: (state: AppsState) => Promise<string[]> }>({
   sql: async ({}, provide) => {
     const sql = postgres(DATABASE_URL, { max: 1, onnotice: () => {} });
-    await sql`truncate days, blocks, habits, habit_logs, exams, books, reading_logs restart identity cascade`;
+    await sql`truncate days, blocks, habits, habit_logs, exams, books, reading_logs, drinks restart identity cascade`;
     await provide(sql);
     await sql.end();
   },

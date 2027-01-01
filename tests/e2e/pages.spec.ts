@@ -1,6 +1,6 @@
 import { ALL_DAY, expect, test } from "./fixtures";
 
-const PAGES = ["/", "/plan", "/gym", "/piano", "/reading", "/settings"];
+const PAGES = ["/", "/plan", "/gym", "/piano", "/reading", "/drinks", "/settings"];
 
 for (const path of PAGES) {
   test(`${path} opens and fits the screen`, async ({ page, addBlocks }) => {

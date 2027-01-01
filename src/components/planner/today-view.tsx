@@ -19,6 +19,8 @@ import { DayAside, DayHead, DayRows } from "./day-parts";
 import type { HabitDay } from "@/server/habit-queries";
 import type { SearchHit } from "@/server/search-actions";
 import { startStudyTimer } from "@/server/study-actions";
+import { DrinkSection } from "@/components/drinks/drink-buttons";
+import type { DrinkCounts } from "@/lib/drinks";
 import { HabitList } from "./habit-list";
 import type { DayViewData } from "./types";
 import { useConnections } from "./use-connections";
@@ -49,11 +51,13 @@ function useNow(serverNow: number, fast: boolean) {
 export function TodayView({
   data,
   habits,
+  drinks,
   connected,
   serverNow,
 }: {
   data: DayViewData;
   habits: HabitDay[];
+  drinks: DrinkCounts;
   connected: Connected;
   serverNow: number;
 }) {
@@ -294,6 +298,7 @@ export function TodayView({
         )}
         {/* On phones the narrow column is at the very end, too far down for these. */}
         {(connected.study || connected.recall) && <div className="flex gap-5 pt-8 md:hidden">{items}</div>}
+        <DrinkSection counts={drinks} />
         <HabitList habits={habits} today={date} />
       </SheetPage>
       <BlockDialog {...day.dialogProps} />

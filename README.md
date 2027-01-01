@@ -54,6 +54,11 @@ A self-hosted personal planner for exam revision, gym, piano and reading. Built 
 - Finished books stand spine out below, and longer books are thicker.
 - **Add book** looks a book up on [Open Library](https://openlibrary.org) for its author, page count and cover. What you type is sent there. You can also fill in a book by hand, and it gets a drawn cover.
 
+**Drinks**
+
+- Today has a button for Monster and one for Red Bull. One tap logs a can at the current time, and the message after it can undo that.
+- The Drinks page counts the year: cans a month, how many of each, and the average a week. Tap a can in the list to correct or delete it.
+
 The Piano tab is a placeholder until its phase is built.
 
 ## Environment variables

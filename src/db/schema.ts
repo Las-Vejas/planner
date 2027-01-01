@@ -31,6 +31,7 @@ export const activityKindEnum = pgEnum("activity_kind", [
 
 export const pieceStatusEnum = pgEnum("piece_status", ["learning", "polishing", "done"]);
 export const bookStatusEnum = pgEnum("book_status", ["to_read", "reading", "finished"]);
+export const drinkKindEnum = pgEnum("drink_kind", ["monster", "red_bull"]);
 
 /* ---------- Study ---------- */
 
@@ -278,6 +279,21 @@ export const habitLogs = pgTable(
   (t) => [primaryKey({ columns: [t.habitId, t.date] })],
 );
 
+/* ---------- Energy drinks ---------- */
+
+/** One row per can. */
+export const drinks = pgTable(
+  "drinks",
+  {
+    id: serial("id").primaryKey(),
+    kind: drinkKindEnum("kind").notNull(),
+    date: date("date", { mode: "string" }).notNull(),
+    /** Local wall-clock time "HH:MM" (Europe/Luxembourg). */
+    time: text("time").notNull(),
+  },
+  (t) => [index("drinks_date_idx").on(t.date)],
+);
+
 /* ---------- Types ---------- */
 
 export type DayType = (typeof dayTypeEnum.enumValues)[number];
@@ -285,5 +301,7 @@ export type ActivityKind = (typeof activityKindEnum.enumValues)[number];
 export type Subject = typeof subjects.$inferSelect;
 export type Exam = typeof exams.$inferSelect;
 export type Block = typeof blocks.$inferSelect;
+export type Drink = typeof drinks.$inferSelect;
+export type DrinkKind = (typeof drinkKindEnum.enumValues)[number];
 export type Habit = typeof habits.$inferSelect;
 export type TemplateBlock = typeof templateBlocks.$inferSelect;

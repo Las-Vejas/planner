@@ -36,6 +36,13 @@
       "when": 1798556560986,
       "tag": "0004_book_covers",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798725635725,
+      "tag": "0005_drinks",
+      "breakpoints": true
     }
   ]
 }

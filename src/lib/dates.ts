@@ -141,3 +141,18 @@ export function daysText(days: number[]) {
   if (key === "67") return "weekends";
   return days.map((d) => WEEKDAYS[d - 1].slice(0, 3)).join(", ");
 }
+
+export const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
